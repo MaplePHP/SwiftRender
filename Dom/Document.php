@@ -48,7 +48,7 @@ class Document implements DocumentInterface
      */
     public function get(): string
     {
-        if (is_null($this->html)) {
+        if ($this->html === null) {
             $this->execute();
         }
         return $this->html;
@@ -107,7 +107,7 @@ class Document implements DocumentInterface
     {
         $inst = new Element($element, $value);
 
-        if (!is_null($bind)) {
+        if ($bind !== null) {
             $this->elements[$bind] = $inst;
         } else {
             $this->elements[] = $inst;
@@ -125,10 +125,10 @@ class Document implements DocumentInterface
     public function createPrepend(string $element, ?string $value = null, ?string $bind = null): ElementInterface
     {
         $inst = new Element($element, $value);
-        if (is_null($this->elements)) {
+        if ($this->elements === null) {
             $this->elements = [];
         }
-        if (!is_null($bind)) {
+        if ($bind !== null) {
             //$new[$bind] = $inst;
             $this->elements = array_merge([$bind => $inst], $this->elements);
         } else {
@@ -175,7 +175,7 @@ class Document implements DocumentInterface
     {
         $this->html = "";
 
-        if (is_null($this->elements)) {
+        if ($this->elements === null) {
             if (method_exists($this, "withElement")) {
                 $inst = $this->withElement();
                 $this->elements[] = $inst;
@@ -220,7 +220,7 @@ class Document implements DocumentInterface
 
     private function buildCallable($elemObj, $key, $hasNoEnding, ?callable $call): void
     {
-        if (!is_null($call)) {
+        if ($call !== null) {
             $call($elemObj, $key, $hasNoEnding);
         }
     }

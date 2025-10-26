@@ -139,7 +139,7 @@ class Element extends Document implements ElementInterface
     public function withElement(?string $elem = null): self
     {
         $inst = clone $this;
-        if (!is_null($elem)) {
+        if ($elem !== null) {
             $inst->elem = $elem;
         }
         return $inst;
@@ -155,7 +155,7 @@ class Element extends Document implements ElementInterface
         if (count($this->attr) > 0) {
             foreach ($this->attr as $k => $v) {
                 $attr .= " {$k}";
-                if (!is_null($v)) {
+                if ($v !== null) {
                     $attr .= "=\"{$v}\"";
                 }
             }
