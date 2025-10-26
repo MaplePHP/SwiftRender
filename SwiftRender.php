@@ -11,8 +11,8 @@ namespace MaplePHP\Output;
 
 use MaplePHP\Cache\Cache;
 use MaplePHP\Cache\Handlers\FileSystemHandler;
-use MaplePHP\Cache\Interfaces\CacheInterface;
-use MaplePHP\Container\Interfaces\ContainerInterface;
+use Psr\SimpleCache\CacheInterface;
+use Psr\Container\ContainerInterface;
 use Exception;
 use BadMethodCallException;
 use MaplePHP\DTO\Format\Arr;
@@ -58,7 +58,7 @@ class SwiftRender
      */
     public function __call(string $method, array $args): ContainerInterface
     {
-        if (!is_null($this->container)) {
+        if ($this->container !== null) {
             if ($this->container->has($method)) {
                 return $this->container->get($method, $args);
             }
@@ -184,7 +184,7 @@ class SwiftRender
      */
     public function setIndex(string|callable $file): self
     {
-        if (is_null($this->file) && is_string($file)) {
+        if ($this->file === null && is_string($file)) {
             $this->setFile($file);
         }
         $func = $this->build($file);
@@ -214,7 +214,7 @@ class SwiftRender
      */
     public function setView(string|callable $file, array $args = []): self
     {
-        if (is_null($this->file) && is_string($file)) {
+        if ($this->file === null && is_string($file)) {
             $this->setFile($file);
         }
         $func = $this->build($file, $args);
@@ -247,7 +247,7 @@ class SwiftRender
     public function setPartial(string $partial, array $args = [], int|false $cacheTime = false): self
     {
         $keys = $this->selectPartial($partial, $file);
-        if (is_null($this->file)) {
+        if ($this->file === null) {
             $this->setFile($file);
         }
         $func = $this->build($this->file, $args, $partial, $cacheTime);
@@ -299,7 +299,7 @@ class SwiftRender
      */
     public function findBind(string|int $find, bool $overwrite = false): void
     {
-        if (!is_null($this->bindArr) && ($overwrite || is_null($this->bindView))) {
+        if ($this->bindArr !== null && ($overwrite || $this->bindView === null)) {
             foreach ($this->bindArr as $get => $arr) {
                 if (in_array($find, $arr)) {
                     $this->get = "bindView";
@@ -317,7 +317,7 @@ class SwiftRender
      */
     public function index(?array $args = null): self
     {
-        if (!is_null($args)) {
+        if ($args !== null) {
             $this->arg = $args;
         }
         $this->get = "index";
@@ -341,7 +341,7 @@ class SwiftRender
      */
     public function view(?array $args = null): self
     {
-        if (!is_null($args)) {
+        if ($args !== null) {
             $this->arg = $args;
         }
         $this->get = "view";
@@ -371,7 +371,7 @@ class SwiftRender
         $this->buildView();
         $output = $this->{$this->get};
         ob_start();
-        if (!is_null($this->arg)) {
+        if ($this->arg !== null) {
             if (is_array($output)) {
                 if (isset($output[$this->arg])) {
                     foreach ($output[$this->arg] as $part) {
@@ -380,7 +380,7 @@ class SwiftRender
                 }
             }
         } else {
-            if (is_null($output)) {
+            if ($output === null) {
                 throw new Exception("Expecting the \"$this->get\" view.", 1);
             } else {
                 $output($args);
@@ -399,7 +399,7 @@ class SwiftRender
      */
     private function buildView(): void
     {
-        if (!is_null($this->bindView)) {
+        if ($this->bindView !== null) {
             if ($this->existAtGet("buffer")) {
                 $this->buffer = $this->bindView;
             }
@@ -427,12 +427,12 @@ class SwiftRender
         int|false $cacheTime = false
     ): callable {
 
-        if(is_null($this->cache) && $cacheTime !== false) {
+        if ($this->cache === null && $cacheTime !== false) {
             throw new Exception("Cache is not configured");
         }
 
         $func = function ($argsFromFile) use ($file, $args, $partialKey, $cacheTime) {
-            if (($dir = ($this->dir[$this->get] ?? null)) || !is_null($dir)) {
+            if (($dir = ($this->dir[$this->get] ?? null)) || $dir !== null) {
                 if (is_callable($file)) {
                     $out = $file($this, $args);
                     if (is_string($out)) {
@@ -444,8 +444,8 @@ class SwiftRender
                     $missingFiles = [];
                     $files = explode("|", $file);
 
-                    foreach($files as $file) {
-                        if($file[0] === "!") {
+                    foreach ($files as $file) {
+                        if ($file[0] === "!") {
                             $file = substr($file, 1);
                             $throwError = false;
                         }
@@ -462,7 +462,7 @@ class SwiftRender
                             $missingFiles[] = $file;
                         }
                     }
-                    if($throwError && count($missingFiles) > 0) {
+                    if ($throwError && count($missingFiles) > 0) {
                         throw new Exception("Could not require template \"$this->get\" files: ".implode(", ", $missingFiles).".", 1);
                     }
                 }
@@ -493,14 +493,14 @@ class SwiftRender
         array $args = [],
         int|false $cacheTime = false
     ): void {
-        if($this->get == "partial" && !is_null($this->cache) && $cacheTime !== false) {
+        if ($this->get == "partial" && $this->cache !== null && $cacheTime !== false) {
             $partialKey = str_replace(["!", "/"], ["", "_"], $partialKey);
             $updateTime = filemtime($filePath);
             $cacheKey = $partialKey."-".$updateTime;
 
-            if(!$this->cache->has($cacheKey)) {
+            if (!$this->cache->has($cacheKey)) {
                 $clear = Arr::value($this->cache->getAllKeys())->wildcardSearch("$partialKey-*")->get();
-                if(count($clear)) {
+                if (count($clear)) {
                     $this->cache->deleteMultiple($clear);
                 }
 
@@ -628,7 +628,7 @@ class SwiftRender
      */
     final protected function cleanKey(string $key): string
     {
-        if(str_starts_with($key, "!")) {
+        if (str_starts_with($key, "!")) {
             return substr($key, 1);
         }
         return $key;
